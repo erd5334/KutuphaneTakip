@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KutuphaneTakip.UI.ViewModels"
+             x:Class="KutuphaneTakip.UI.Views.KitapDetayView"
+             x:DataType="vm:KitapDetayViewModel">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="20" MaxWidth="980">
+            <!-- Üst Bar -->
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="← Kataloğa Dön" Command="{Binding GeriDonCommand}" Padding="14,8" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="Değişiklikleri Kaydet" Command="{Binding KaydetCommand}" Padding="18,8" FontWeight="SemiBold" />
+                    <Button Content="Arşivle" Command="{Binding SilCommand}" Padding="14,8" />
+                    <Button Content="Kalıcı Sil" Command="{Binding KaliciSilCommand}" Padding="14,8" Foreground="#EF4444" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Ana İçerik Kartı -->
+            <Border Padding="24" CornerRadius="12"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <Grid ColumnDefinitions="240,*">
+                    <!-- Sol: Büyük Kapak & Özet Rozetler -->
+                    <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,28,0">
+                        <Border Width="220" Height="310" CornerRadius="10" ClipToBounds="True"
+                                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1"
+                                Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                            <Panel>
+                                <TextBlock Text="📖" FontSize="56" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsVisible="{Binding KapakOnizleme, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <Image Source="{Binding KapakOnizleme}" Stretch="UniformToFill"
+                                       IsVisible="{Binding KapakOnizleme, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </Panel>
+                        </Border>
+
+                        <Border Padding="12" CornerRadius="8"
+                                Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Kütüphane Özeti" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding Barkod, StringFormat='Barkod: {0}'}" FontSize="12" />
+                                <TextBlock Text="{Binding Isbn, StringFormat='ISBN: {0}'}" FontSize="12" />
+                                <TextBlock Text="{Binding Kaynak, StringFormat='Kaynak: {0}'}" FontSize="12" Opacity="0.75" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Sağ: Detaylı Düzenleme Formu -->
+                    <StackPanel Grid.Column="1" Spacing="12">
+                        <TextBlock Text="{Binding Ad}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Yazar}" FontSize="14" Opacity="0.75" Margin="0,0,0,8" />
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                                <TextBlock Text="Kitap Adı *" FontSize="12" />
+                                <TextBox Text="{Binding Ad}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="8,0,0,0">
+                                <TextBlock Text="Yazar *" FontSize="12" />
+                                <TextBox Text="{Binding Yazar}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                                <TextBlock Text="ISBN *" FontSize="12" />
+                                <TextBox Text="{Binding Isbn}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="4,0,4,0">
+                                <TextBlock Text="Barkod" FontSize="12" />
+                                <TextBox Text="{Binding Barkod}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4" Margin="8,0,0,0">
+                                <TextBlock Text="Raf Konumu" FontSize="12" />
+                                <TextBox Text="{Binding RafKonumu}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                                <TextBlock Text="Yayınevi" FontSize="12" />
+                                <TextBox Text="{Binding YayinEvi}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="4,0,4,0">
+                                <TextBlock Text="Kategori" FontSize="12" />
+                                <TextBox Text="{Binding Kategori}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4" Margin="8,0,0,0">
+                                <TextBlock Text="Dil" FontSize="12" />
+                                <TextBox Text="{Binding Dil}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*,*">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                                <TextBlock Text="Basım Yılı" FontSize="12" />
+                                <TextBox Text="{Binding BasimYili}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="4,0,4,0">
+                                <TextBlock Text="Sayfa Sayısı" FontSize="12" />
+                                <TextBox Text="{Binding SayfaSayisi}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4" Margin="4,0,4,0">
+                                <TextBlock Text="Toplam Kopya" FontSize="12" />
+                                <NumericUpDown Value="{Binding ToplamKopya}" Minimum="1" Maximum="500" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="4" Margin="8,0,0,0">
+                                <TextBlock Text="Durum" FontSize="12" />
+                                <ComboBox ItemsSource="{Binding Durumlar}" SelectedItem="{Binding Durum}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Açıklama / Özet" FontSize="12" />
+                            <TextBox Text="{Binding Aciklama}" AcceptsReturn="True" Height="90" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

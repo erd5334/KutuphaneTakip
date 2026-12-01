@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KutuphaneTakip.UI.ViewModels"
+             x:Class="KutuphaneTakip.UI.Views.AyarlarView"
+             x:DataType="vm:AyarlarViewModel">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="20" MaxWidth="620" HorizontalAlignment="Left">
+            <Border Padding="20" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Kütüphane İş Kuralları" FontSize="16" FontWeight="SemiBold" />
+
+                    <Grid ColumnDefinitions="*,140">
+                        <TextBlock Grid.Column="0" Text="Varsayılan Ödünç Süresi (Gün)" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding OduncSuresiGun}" Minimum="1" Maximum="365" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,140">
+                        <TextBlock Grid.Column="0" Text="Üye Başına Maksimum Kitap Sayısı" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding MaksimumKitapSayisi}" Minimum="1" Maximum="50" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,140">
+                        <TextBlock Grid.Column="0" Text="Günlük Gecikme Cezası (TL)" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding GunlukCezaTutari}" Minimum="0" Maximum="1000" Increment="1" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,140">
+                        <TextBlock Grid.Column="0" Text="Maksimum Süre Uzatma Sayısı" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding MaksimumUzatmaSayisi}" Minimum="0" Maximum="10" />
+                    </Grid>
+
+                    <Button Content="Ayarları Kaydet" Command="{Binding KaydetCommand}" Padding="16,8" FontWeight="SemiBold" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="20" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Veritabanı ve Yedekleme" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding VeritabaniYolu}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                    <Button Content="Şimdi Yedek Al (backups/)" Command="{Binding YedekAlCommand}" Padding="16,8" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- Veritabanı Sıfırlama (Yeni Kurum / Okul İçin) -->
+            <Border Padding="20" CornerRadius="10"
+                    BorderBrush="#EF4444" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Veritabanını Sıfırla (Yeni Okul / Kurum Teslimi)" FontSize="16" FontWeight="SemiBold" Foreground="#EF4444" />
+                    <TextBlock Text="Tüm kitap, üye, ödünç, ceza ve rezervasyon kayıtlarını kalıcı olarak temizler. Öncesinde yedek almanız önerilir."
+                               FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                    <CheckBox Content="Mevcut personel hesaplarını koru (Yönetici hesabı her zaman korunur)" IsChecked="{Binding PersonelleriKoru}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" Text="{Binding SifirlamaOnay}" PlaceholderText="Onaylamak için SIFIRLA yazın..." Margin="0,0,10,0" />
+                        <Button Grid.Column="1" Content="Tüm Verileri Sıfırla" Command="{Binding VeritabaniniSifirlaCommand}"
+                                Foreground="#EF4444" Padding="14,8" FontWeight="SemiBold" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

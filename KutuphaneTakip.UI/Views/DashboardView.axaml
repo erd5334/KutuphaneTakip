@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KutuphaneTakip.UI.ViewModels"
+             x:Class="KutuphaneTakip.UI.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="20">
+            <!-- Özet Kartlar -->
+            <UniformGrid Columns="4" HorizontalAlignment="Stretch">
+                <Border Margin="0,0,12,0" Padding="20" CornerRadius="10"
+                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Toplam Kitap" FontSize="13" Opacity="0.7" />
+                        <TextBlock Text="{Binding ToplamKitap}" FontSize="28" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,0" Padding="20" CornerRadius="10"
+                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Toplam Üye" FontSize="13" Opacity="0.7" />
+                        <TextBlock Text="{Binding ToplamUye}" FontSize="28" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,12,0" Padding="20" CornerRadius="10"
+                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Aktif Ödünç" FontSize="13" Opacity="0.7" />
+                        <TextBlock Text="{Binding AktifOduncSayisi}" FontSize="28" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+
+                <Border Padding="20" CornerRadius="10"
+                        BorderBrush="#EF4444" BorderThickness="1">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Geciken İade" FontSize="13" Foreground="#EF4444" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding GecikenSayisi}" FontSize="28" FontWeight="Bold" Foreground="#EF4444" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Kapak Vitrini (Son Eklenen Kitaplar) -->
+            <Border Padding="20" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <DockPanel>
+                        <TextBlock Text="Kitap Vitrini (Son Eklenenler)" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Content="Yenile" Command="{Binding YukleCommand}" HorizontalAlignment="Right" Padding="12,6" />
+                    </DockPanel>
+
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding VitrinKitaplar}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="14" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="148" Padding="10" CornerRadius="8"
+                                            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <Border Height="175" CornerRadius="6" ClipToBounds="True"
+                                                    Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                                                <Panel>
+                                                    <TextBlock Text="📖" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               IsVisible="{Binding Kapak, Converter={x:Static ObjectConverters.IsNull}}" />
+                                                    <Image Source="{Binding Kapak}" Stretch="UniformToFill"
+                                                           IsVisible="{Binding Kapak, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                </Panel>
+                                            </Border>
+                                            <TextBlock Text="{Binding Kitap.Ad}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Kitap.Yazar}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Kitap.MevcutKopya, StringFormat='Mevcut: {0}'}" FontSize="11" Opacity="0.8" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- Geciken Kitaplar Listesi -->
+            <Border Padding="20" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Geciken Kitaplar" FontSize="16" FontWeight="SemiBold" />
+
+                    <ItemsControl ItemsSource="{Binding Gecikenler}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,10" Margin="0,0,0,6" CornerRadius="6"
+                                        BorderBrush="#EF4444" BorderThickness="1">
+                                    <Grid ColumnDefinitions="2*,2*,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding Kitap.Ad}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Uye.AdSoyad}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding SonTeslimTarihi, StringFormat='Son Teslim: {0:dd.MM.yyyy}'}" Foreground="#EF4444" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Aktif Ödünçler Özeti -->
+            <Border Padding="20" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Son Aktif Ödünç İşlemleri" FontSize="16" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding AktifOduncler}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,10" Margin="0,0,0,6" CornerRadius="6"
+                                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                                    <Grid ColumnDefinitions="2*,2*,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding Kitap.Ad}" FontWeight="Medium" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Uye.AdSoyad}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding SonTeslimTarihi, StringFormat='Teslim: {0:dd.MM.yyyy}'}" Opacity="0.75" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

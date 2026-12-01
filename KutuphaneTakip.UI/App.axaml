@@ -1,0 +1,26 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KutuphaneTakip.UI.App"
+             xmlns:local="using:KutuphaneTakip.UI"
+             RequestedThemeVariant="Default">
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <Style Selector="TextBox">
+            <Setter Property="ContextFlyout" Value="{x:Null}" />
+            <Setter Property="ContextMenu">
+                <ContextMenu>
+                    <MenuItem Header="Kes" Command="{Binding $parent[TextBox].Cut}" InputGesture="Ctrl+X" />
+                    <MenuItem Header="Kopyala" Command="{Binding $parent[TextBox].Copy}" InputGesture="Ctrl+C" />
+                    <MenuItem Header="Yapıştır" Command="{Binding $parent[TextBox].Paste}" InputGesture="Ctrl+V" />
+                    <Separator />
+                    <MenuItem Header="Tümünü Seç" Command="{Binding $parent[TextBox].SelectAll}" InputGesture="Ctrl+A" />
+                </ContextMenu>
+            </Setter>
+        </Style>
+    </Application.Styles>
+</Application>

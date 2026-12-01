@@ -1,0 +1,223 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KutuphaneTakip.UI.ViewModels"
+             x:Class="KutuphaneTakip.UI.Views.KitaplarView"
+             x:DataType="vm:KitaplarViewModel">
+
+    <Grid>
+        <Grid ColumnDefinitions="*,360" Margin="20">
+            <!-- Sol: Arama ve Kitap Listesi -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" Margin="0,0,16,0">
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Content="+ Yeni Kitap" Command="{Binding YeniFormCommand}" Padding="14,8" Margin="8,0,0,0" />
+                    <TextBox Text="{Binding AramaMetni}" PlaceholderText="Kitap adı, yazar, ISBN veya barkod ile ara..." />
+                </DockPanel>
+
+                <Grid Grid.Row="1" ColumnDefinitions="2.2*,1.5*,1.2*,70,90" Margin="16,0,16,8">
+                    <TextBlock Grid.Column="0" Text="Kitap Adı" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Grid.Column="1" Text="Yazar" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Grid.Column="2" Text="ISBN" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Grid.Column="3" Text="Mevcut" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Grid.Column="4" Text="Durum" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                </Grid>
+
+                <ListBox Grid.Row="2" ItemsSource="{Binding Kitaplar}" SelectedItem="{Binding SeciliKitap}"
+                         DoubleTapped="KitapListesi_DoubleTapped">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="2.2*,1.5*,1.2*,70,90" Margin="4,6">
+                                <TextBlock Grid.Column="0" Text="{Binding Ad}" FontWeight="Medium" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Yazar}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding ISBN}" FontSize="12" Opacity="0.8" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="3" Text="{Binding MevcutKopya}" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="4" Text="{Binding Durum}" FontSize="12" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- Sağ: Kitap Ekleme / Düzenleme Formu -->
+            <Border Grid.Column="1" Padding="18" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <ScrollViewer>
+                    <StackPanel Spacing="10">
+                        <DockPanel>
+                            <TextBlock Text="Kitap Bilgileri" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Image Source="{Binding KapakOnizleme}"
+                                   IsVisible="{Binding KapakOnizleme, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   Width="48" Height="68" Stretch="UniformToFill" HorizontalAlignment="Right" />
+                        </DockPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="ISBN * (Yazıp Enter'a basın)" FontSize="12" />
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <TextBox Grid.Column="0" Text="{Binding Isbn}" PlaceholderText="978...">
+                                    <TextBox.KeyBindings>
+                                        <KeyBinding Gesture="Enter" Command="{Binding IsbnGetirCommand}" />
+                                    </TextBox.KeyBindings>
+                                </TextBox>
+                                <Button Grid.Column="1" Content="📷" Click="KameraIsbn_Click"
+                                        ToolTip.Tip="Kameradan ISBN Barkodu Okut"
+                                        Margin="6,0,0,0" Padding="10,6" />
+                                <Button Grid.Column="2" Content="Bilgi Getir" Command="{Binding IsbnGetirCommand}"
+                                        IsEnabled="{Binding !IsbnAraniyorMu}" Margin="6,0,0,0" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Animasyonlu Lütfen Bekleyiniz Paneli -->
+                        <Border IsVisible="{Binding IsbnAraniyorMu}" Padding="10" CornerRadius="6"
+                                Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                            <StackPanel Spacing="6">
+                                <ProgressBar IsIndeterminate="True" Height="4" />
+                                <TextBlock Text="{Binding AramaDurumMesaji}" FontSize="11" Opacity="0.85" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Barkod" FontSize="12" />
+                            <TextBox Text="{Binding Barkod}" PlaceholderText="Boş bırakılırsa otomatik üretilir (KT-000001)" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Kitap Adı *" FontSize="12" />
+                            <TextBox Text="{Binding Ad}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Yazar *" FontSize="12" />
+                            <TextBox Text="{Binding Yazar}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Yayınevi" FontSize="12" />
+                            <TextBox Text="{Binding YayinEvi}" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,6,0">
+                                <TextBlock Text="Basım Yılı" FontSize="12" />
+                                <TextBox Text="{Binding BasimYili}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="6,0,0,0">
+                                <TextBlock Text="Sayfa Sayısı" FontSize="12" />
+                                <TextBox Text="{Binding SayfaSayisi}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,6,0">
+                                <TextBlock Text="Kategori" FontSize="12" />
+                                <AutoCompleteBox Text="{Binding Kategori}" ItemsSource="{Binding MevcutKategoriler}"
+                                                 FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="Seçin veya yazın" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4" Margin="6,0,0,0">
+                                <TextBlock Text="Raf Konumu" FontSize="12" />
+                                <AutoCompleteBox Text="{Binding RafKonumu}" ItemsSource="{Binding MevcutRaflar}"
+                                                 FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="A-1, B-2..." />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Toplam Kopya" FontSize="12" />
+                            <NumericUpDown Value="{Binding ToplamKopya}" Minimum="1" Maximum="500" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                            <Button Content="Kaydet" Command="{Binding KaydetCommand}" Padding="16,8" FontWeight="SemiBold" />
+                            <Button Content="Arşivle" Command="{Binding SilCommand}" Padding="14,8" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Geniş ve Ferah Kaynak Seçim Overlay Modalı -->
+        <Border IsVisible="{Binding SecimBekliyorMu}" Background="#99000000">
+            <Border MaxWidth="760"
+                    MinWidth="540"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="24"
+                    Padding="24"
+                    CornerRadius="12"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    BorderThickness="1"
+                    Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                    BoxShadow="0 12 32 0 #60000000">
+                <StackPanel Spacing="16">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left" Spacing="2">
+                            <TextBlock Text="Bulunan Kitap Kaynakları" FontSize="18" FontWeight="Bold" />
+                            <TextBlock Text="Formu doldurmak için kullanmak istediğiniz kaynağı seçin" FontSize="12" Opacity="0.7" />
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Content="✕ Kapat" Command="{Binding SecimIptalCommand}"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Padding="12,6" />
+                    </DockPanel>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <!-- Kâşif Kartı -->
+                        <Border Grid.Column="0" IsVisible="{Binding KasifVarMi}" Margin="0,0,8,0" Padding="16" CornerRadius="8"
+                                BorderBrush="#3B82F6" BorderThickness="1"
+                                Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Milli Kütüphane (Kâşif)" FontSize="13" FontWeight="Bold" Foreground="#3B82F6" />
+                                <TextBlock Text="{Binding KasifSonucu.Ad}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding KasifSonucu.Yazar, StringFormat='Yazar: {0}'}" FontSize="13" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding KasifSonucu.YayinEvi, StringFormat='Yayınevi: {0}'}" FontSize="12" Opacity="0.85" />
+                                <TextBlock Text="{Binding KasifSonucu.BasimYili, StringFormat='Basım Yılı: {0}'}" FontSize="12" Opacity="0.85" />
+                                <TextBlock Text="{Binding KasifSonucu.SayfaSayisi, StringFormat='Sayfa: {0}'}" FontSize="12" Opacity="0.85" />
+                                <Button Content="Kâşif Bilgilerini Kullan" Command="{Binding KasifSecCommand}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        Padding="12,8" Margin="0,6,0,0" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- D&R Kartı -->
+                        <Border Grid.Column="1" Width="340" IsVisible="{Binding DrVarMi}" Margin="8,0,0,0" Padding="16" CornerRadius="8"
+                                BorderBrush="#10B981" BorderThickness="1"
+                                Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="D&amp;R Kataloğu" FontSize="13" FontWeight="Bold" Foreground="#10B981" />
+                                <TextBlock Text="{Binding DrSonucu.Ad}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding DrSonucu.Yazar, StringFormat='Yazar: {0}'}" FontSize="13" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding DrSonucu.YayinEvi, StringFormat='Yayınevi: {0}'}" FontSize="12" Opacity="0.85" />
+                                <TextBlock Text="{Binding DrSonucu.BasimYili, StringFormat='Basım Yılı: {0}'}" FontSize="12" Opacity="0.85" />
+                                <TextBlock Text="{Binding DrSonucu.Kategori, StringFormat='Kategori: {0}'}" FontSize="12" Opacity="0.85" />
+                                <Button Content="D&amp;R Bilgilerini Kullan" Command="{Binding DrSecCommand}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        Padding="12,8" Margin="0,6,0,0" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Yedek (OpenLibrary / Google Books) Kartı -->
+                    <Border IsVisible="{Binding YedekVarMi}" Padding="16" CornerRadius="8"
+                            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1"
+                            Background="{DynamicResource SystemControlBackgroundAltMediumLowBrush}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding YedekSonucu.Kaynak}" FontSize="13" FontWeight="Bold" />
+                            <TextBlock Text="{Binding YedekSonucu.Ad}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding YedekSonucu.Yazar, StringFormat='Yazar: {0}'}" FontSize="13" TextWrapping="Wrap" />
+                            <Button Content="Bu Bilgileri Kullan" Command="{Binding YedekSecCommand}"
+                                    HorizontalAlignment="Left" Padding="14,8" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- İkisini Birleştir Butonu -->
+                    <Button IsVisible="{Binding IkisiDeVarMi}"
+                            Content="✨ İkisini Birleştir (Kâşif Künye + D&amp;R Kapak ve Kategori)"
+                            Command="{Binding BirlestirSecCommand}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="14,10" FontSize="13" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,25 @@
+## .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+
+## Yerel Veritabanı, Log ve Önbellekler
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+logs/
+covers/
+backups/
+appsettings.local.json
+
+## İşletim Sistemi
+.DS_Store
+Thumbs.db

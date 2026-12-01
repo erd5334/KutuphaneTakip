@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="KutuphaneTakip.Core/KutuphaneTakip.Core.csproj" />
+  <Project Path="KutuphaneTakip.Data/KutuphaneTakip.Data.csproj" />
+  <Project Path="KutuphaneTakip.Services/KutuphaneTakip.Services.csproj" />
+  <Project Path="KutuphaneTakip.Tests/KutuphaneTakip.Tests.csproj" />
+  <Project Path="KutuphaneTakip.UI/KutuphaneTakip.UI.csproj" />
+</Solution>

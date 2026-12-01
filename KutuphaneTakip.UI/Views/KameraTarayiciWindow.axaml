@@ -1,0 +1,88 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KutuphaneTakip.UI.Views.KameraTarayiciWindow"
+        Width="720" Height="560"
+        MinWidth="600" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/app-icon.ico"
+        Title="Canlı Kamera Tarayıcı">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+        <!-- Üst: Kamera Seçimi & Durum -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Kamera:" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <ComboBox x:Name="KameraCombo" Width="180" SelectionChanged="KameraCombo_SelectionChanged" />
+            </StackPanel>
+            <TextBlock x:Name="DurumText"
+                       Text="Kamera başlatılıyor..."
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Right"
+                       FontSize="12"
+                       Opacity="0.8" />
+        </DockPanel>
+
+        <!-- Orta: Canlı Görüntü & MRZ Rehber Çerçevesi -->
+        <Border Grid.Row="1" CornerRadius="10" ClipToBounds="True"
+                Background="#111827"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+            <Grid>
+                <Image x:Name="KameraImage" Stretch="Uniform" />
+
+                <!-- MRZ hizalama rehberi (sadece MRZ modunda görünür) -->
+                <Border x:Name="MrzRehber"
+                        IsVisible="False"
+                        VerticalAlignment="Bottom"
+                        Height="130"
+                        Margin="36,0,36,24"
+                        BorderBrush="#10B981"
+                        BorderThickness="2"
+                        CornerRadius="6"
+                        Background="#2010B981">
+                    <TextBlock Text="Kimliğin arkasındaki 3 satırlık MRZ yazısını bu yeşil alana hizalayın"
+                               Foreground="White"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               Margin="0,6,0,0" />
+                </Border>
+
+                <!-- Ön yüz hizalama rehberi (sadece KimlikOnYuz modunda görünür) -->
+                <Border x:Name="OnYuzRehber"
+                        IsVisible="False"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Width="420"
+                        Height="250"
+                        BorderBrush="#3B82F6"
+                        BorderThickness="2"
+                        CornerRadius="10"
+                        Background="#153B82F6">
+                    <TextBlock Text="Kimliğin ön yüzünü (T.C., Soyadı, Adı) bu mavi çerçeveye netçe hizalayın"
+                               Foreground="White"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               Margin="0,8,0,0" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Alt: Butonlar -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="IpucuText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Opacity="0.75"
+                       Text="Barkodu kameraya yaklaştırın, otomatik algılanacaktır." />
+            <Button DockPanel.Dock="Right"
+                    Content="İptal"
+                    Click="Iptal_Click"
+                    HorizontalAlignment="Right"
+                    Padding="18,8" />
+        </DockPanel>
+    </Grid>
+</Window>

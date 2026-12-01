@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KutuphaneTakip.UI.ViewModels"
+             x:Class="KutuphaneTakip.UI.Views.OduncIadeView"
+             x:DataType="vm:OduncIadeViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="20">
+        <!-- Üst: Hızlı Ödünç Verme Paneli -->
+        <Border Grid.Row="0" Padding="18" Margin="0,0,0,16" CornerRadius="10"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Hızlı Ödünç Verme (Barkod/ISBN veya Seçim)" FontSize="16" FontWeight="SemiBold" />
+
+                <Grid ColumnDefinitions="*,*,*,*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                        <TextBlock Text="Kitap ISBN / Barkod" FontSize="12" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Grid.Column="0" Text="{Binding KitapKodu}" PlaceholderText="Okutun veya yazın..." />
+                            <Button Grid.Column="1" Content="📷" Click="KameraKitap_Click"
+                                    ToolTip.Tip="Kameradan Barkod Okut" Margin="4,0,0,0" Padding="8,6" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="4" Margin="0,0,8,0">
+                        <TextBlock Text="veya Müsait Kitap Seç" FontSize="12" />
+                        <ComboBox ItemsSource="{Binding MusaitKitaplar}" SelectedItem="{Binding SeciliKitap}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Ad}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="4" Margin="0,0,8,0">
+                        <TextBlock Text="Üye T.C. / Öğrenci No" FontSize="12" />
+                        <TextBox Text="{Binding UyeKodu}" PlaceholderText="T.C. veya Öğrenci No..." />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="veya Üye Seç" FontSize="12" />
+                        <ComboBox ItemsSource="{Binding TumUyeler}" SelectedItem="{Binding SeciliUye}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding AdSoyad}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <Button Grid.Column="4"
+                            Content="Ödünç Ver"
+                            Command="{Binding OduncVerCommand}"
+                            VerticalAlignment="Bottom"
+                            Padding="18,10"
+                            FontWeight="SemiBold" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Alt: Aktif Ödünçler + Sağda Cezalar ve Rezervasyonlar -->
+        <Grid Grid.Row="1" ColumnDefinitions="1.6*,*">
+            <Border Grid.Column="0" Padding="18" Margin="0,0,12,0" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Aktif Ödünçler (İade &amp; Süre Uzatma)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding AktifOduncler}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="12,10" Margin="0,0,0,8" CornerRadius="6"
+                                            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                                        <Grid ColumnDefinitions="2*,1.5*,1.2*,Auto,Auto">
+                                            <TextBlock Grid.Column="0" Text="{Binding Kitap.Ad}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Uye.AdSoyad}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SonTeslimTarihi, StringFormat='Son: {0:dd.MM.yyyy}'}" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0" />
+                                            <Button Grid.Column="3" Content="Uzat"
+                                                    Command="{Binding $parent[UserControl].((vm:OduncIadeViewModel)DataContext).SureUzatCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="10,6" Margin="0,0,6,0" />
+                                            <Button Grid.Column="4" Content="İade Al"
+                                                    Command="{Binding $parent[UserControl].((vm:OduncIadeViewModel)DataContext).IadeAlCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Padding="12,6" FontWeight="SemiBold" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="1" RowDefinitions="*,*">
+                <!-- Sağ Üst: Ödenmemiş Cezalar -->
+                <Border Grid.Row="0" Padding="16" Margin="0,0,0,12" CornerRadius="10"
+                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Ödenmemiş Cezalar" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding OdenmemisCezalar}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,8" Margin="0,0,0,6" CornerRadius="6"
+                                                BorderBrush="#EF4444" BorderThickness="1">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Tahsil Et"
+                                                        Command="{Binding $parent[UserControl].((vm:OduncIadeViewModel)DataContext).CezaOdeCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Padding="10,5" />
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding Tutar, StringFormat='{}{0:N2} TL'}" FontWeight="Bold" Foreground="#EF4444" />
+                                                    <TextBlock Text="{Binding Aciklama}" FontSize="11" Opacity="0.8" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Sağ Alt: Rezervasyonlar (Sıra Bekleyenler) -->
+                <Border Grid.Row="1" Padding="16" CornerRadius="10"
+                        BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+                            <TextBlock Text="Rezervasyonlar (Sıra Bekleme)" FontSize="15" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,*,Auto">
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding OduncteKitaplar}" SelectedItem="{Binding SeciliRezerveKitap}"
+                                          PlaceholderText="Ödünçteki Kitap" Margin="0,0,6,0" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Ad}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding TumUyeler}" SelectedItem="{Binding SeciliRezerveUye}"
+                                          PlaceholderText="Üye" Margin="0,0,6,0" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding AdSoyad}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="2" Content="Sıraya Al" Command="{Binding RezerveEtCommand}" Padding="10,6" />
+                            </Grid>
+                        </StackPanel>
+
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding AktifRezervasyonlar}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="10,8" Margin="0,0,0,6" CornerRadius="6"
+                                                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="İptal"
+                                                        Command="{Binding $parent[UserControl].((vm:OduncIadeViewModel)DataContext).RezervasyonIptalCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Padding="8,4" FontSize="11" />
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding KitapAdi}" FontWeight="Medium" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock FontSize="11" Opacity="0.8">
+                                                        <TextBlock.Text>
+                                                            <MultiBinding StringFormat="{}{0} — {1}">
+                                                                <Binding Path="UyeAdi" />
+                                                                <Binding Path="Rezervasyon.Durum" />
+                                                            </MultiBinding>
+                                                        </TextBlock.Text>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

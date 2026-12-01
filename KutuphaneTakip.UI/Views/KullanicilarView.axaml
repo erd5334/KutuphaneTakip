@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KutuphaneTakip.UI.ViewModels"
+             x:Class="KutuphaneTakip.UI.Views.KullanicilarView"
+             x:DataType="vm:KullanicilarViewModel">
+
+    <Grid ColumnDefinitions="*,360" Margin="20">
+        <!-- Sol: Personel Listesi -->
+        <Border Grid.Column="0" Padding="18" Margin="0,0,16,0" CornerRadius="10"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Kütüphane Personeli &amp; Yöneticiler" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                <ListBox ItemsSource="{Binding Kullanicilar}" SelectedItem="{Binding SeciliKullanici}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="1.5*,1.2*,1*,Auto" Margin="4,6">
+                                <TextBlock Grid.Column="0" Text="{Binding AdSoyad}" FontWeight="Medium" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding KullaniciAdi}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Rol}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Button Grid.Column="3" Content="Pasife Al"
+                                        Command="{Binding $parent[UserControl].((vm:KullanicilarViewModel)DataContext).SilCommand}"
+                                        CommandParameter="{Binding}"
+                                        Padding="10,4" FontSize="11" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Sağ: Yeni Personel & Parola Sıfırlama -->
+        <StackPanel Grid.Column="1" Spacing="16">
+            <Border Padding="18" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Yeni Personel Ekle" FontSize="15" FontWeight="SemiBold" />
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Ad Soyad *" FontSize="12" />
+                        <TextBox Text="{Binding AdSoyad}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Kullanıcı Adı *" FontSize="12" />
+                        <TextBox Text="{Binding KullaniciAdi}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Parola * (En az 6 karakter)" FontSize="12" />
+                        <TextBox Text="{Binding Parola}" PasswordChar="•" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Rol" FontSize="12" />
+                        <ComboBox ItemsSource="{Binding Roller}" SelectedItem="{Binding Rol}" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+
+                    <Button Content="Personel Oluştur" Command="{Binding EkleCommand}" Padding="14,8" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="18" CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Seçili Personel Parola Sıfırla" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding SeciliKullanici.AdSoyad, StringFormat='Seçili: {0}'}" FontSize="12" Opacity="0.75"
+                               IsVisible="{Binding SeciliKullanici, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBox Text="{Binding YeniParola}" PasswordChar="•" PlaceholderText="Yeni parola (en az 6 karakter)" />
+                    <Button Content="Parolayı Güncelle" Command="{Binding ParolaSifirlaCommand}" Padding="14,8" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>
