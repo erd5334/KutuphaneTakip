@@ -1,0 +1,98 @@
+name: Build & Multi-Platform Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore & Build
+        run: dotnet build KutuphaneTakip.slnx --configuration Release
+      - name: Run Unit Tests
+        run: dotnet test KutuphaneTakip.slnx --configuration Release --no-build --filter "Category!=Live"
+
+  publish-windows:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish Windows x64
+        run: dotnet publish KutuphaneTakip.UI/KutuphaneTakip.UI.csproj -c Release -r win-x64 --self-contained true -o ./dist/win-x64
+      - name: Package ZIP
+        shell: pwsh
+        run: Compress-Archive -Path ./dist/win-x64/* -DestinationPath ./Kutuphane360-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kutuphane360-Windows-x64
+          path: ./Kutuphane360-Windows-x64.zip
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./Kutuphane360-Windows-x64.zip
+
+  publish-linux:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish Linux x64
+        run: dotnet publish KutuphaneTakip.UI/KutuphaneTakip.UI.csproj -c Release -r linux-x64 --self-contained true -o ./dist/linux-x64
+      - name: Package tar.gz
+        run: |
+          chmod +x "./dist/linux-x64/Kütüphane 360 Takip Uygulaması"
+          tar -czvf Kutuphane360-Linux-x64.tar.gz -C ./dist/linux-x64 .
+      - name: Build .deb Package (Ubuntu / Pardus)
+        run: |
+          mkdir -p deb-pkg/DEBIAN deb-pkg/opt/kutuphane360 deb-pkg/usr/share/applications
+          cp -r ./dist/linux-x64/* deb-pkg/opt/kutuphane360/
+          chmod +x "deb-pkg/opt/kutuphane360/Kütüphane 360 Takip Uygulaması"
+          cat << 'EOF' > deb-pkg/DEBIAN/control
+          Package: kutuphane360
+          Version: 1.0.0
+          Section: education
+          Priority: optional
+          Architecture: amd64
+          Maintainer: erd5334
+          Description: Kutuphane 360 Takip Uygulamasi
+          EOF
+          cat << 'EOF' > deb-pkg/usr/share/applications/kutuphane360.desktop
+          [Desktop Entry]
+          Name=Kütüphane 360 Takip Uygulaması
+          Exec="/opt/kutuphane360/Kütüphane 360 Takip Uygulaması"
+          Type=Application
+          Categories=Education;Office;
+          EOF
+          dpkg-deb --build deb-pkg kutuphane360_1.0.0_amd64.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kutuphane360-Linux-x64
+          path: |
+            ./Kutuphane360-Linux-x64.tar.gz
+            ./kutuphane360_1.0.0_amd64.deb
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ./Kutuphane360-Linux-x64.tar.gz
+            ./kutuphane360_1.0.0_amd64.deb
