@@ -1,6 +1,7 @@
 ## .NET / Visual Studio / Rider / VS Code
 bin/
 obj/
+publish/
 .vs/
 .vscode/
 .idea/

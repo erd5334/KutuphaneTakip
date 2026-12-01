@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
+    <Title>Kütüphane 360 Takip Uygulaması</Title>
+    <Product>Kütüphane 360 Takip Uygulaması</Product>
+    <AssemblyName>Kütüphane 360 Takip Uygulaması</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
